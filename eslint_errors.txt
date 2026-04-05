@@ -1,0 +1,66 @@
+
+/home/harry/.gemini/antigravity/scratch/edr-dashboard/src/components/pages/DetectionTrendsPage.tsx
+  21:52  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  26:24  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/harry/.gemini/antigravity/scratch/edr-dashboard/src/components/pages/EndpointCoveragePage.tsx
+   22:52  error  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     @typescript-eslint/no-explicit-any
+   27:24  error  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     @typescript-eslint/no-explicit-any
+  103:51  error  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/home/harry/.gemini/antigravity/scratch/edr-dashboard/src/components/pages/EndpointCoveragePage.tsx:103:51
+  101 |   // Scatter: Last Active vs Agent Version
+  102 |   const scatterData = csv4Data.slice(0, 100).map(e => {
+> 103 |     const lastActive = e.lastActive ? Math.floor((Date.now() - new Date(e.lastActive).getTime()) / 86400000) : 0;
+      |                                                   ^^^^^^^^^^ Cannot call impure function
+  104 |     const versionNum = e.agentVersion ? parseFloat(e.agentVersion.replace(/\./g, "").substring(0, 4)) / 100 : 0;
+  105 |     return { name: e.endpointName, daysSinceActive: Math.max(0, lastActive), version: versionNum, health: e.healthStatus, site: e.site };
+  106 |   }).filter(d => d.version > 0);  react-hooks/purity
+  147:46  error  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     @typescript-eslint/no-explicit-any
+  162:46  error  Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     @typescript-eslint/no-explicit-any
+
+/home/harry/.gemini/antigravity/scratch/edr-dashboard/src/components/pages/OverviewPage.tsx
+   36:52  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   41:24  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  148:86  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/harry/.gemini/antigravity/scratch/edr-dashboard/src/components/pages/ReconciliationPage.tsx
+   23:52  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   28:24  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  133:46  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  148:46  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/harry/.gemini/antigravity/scratch/edr-dashboard/src/components/pages/RegionalPage.tsx
+  22:52  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  27:24  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/harry/.gemini/antigravity/scratch/edr-dashboard/src/components/pages/ThreatLandscapePage.tsx
+   24:52  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   29:24  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   36:38  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  106:24  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  106:58  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  303:46  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/harry/.gemini/antigravity/scratch/edr-dashboard/src/contexts/DashboardContext.tsx
+  138:11  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/harry/.gemini/antigravity/scratch/edr-dashboard/src/contexts/DashboardContext.tsx:138:11
+  136 |           const r3 = parseInfraCSV(parsed.csv3);
+  137 |           const r4 = parseEDRCSV(parsed.csv4);
+> 138 |           setCsv1Data(r1.data);
+      |           ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  139 |           setCsv2Data(r2.data);
+  140 |           setCsv3Data(r3.data);
+  141 |           setCsv4Data(r4.data);  react-hooks/set-state-in-effect
+
+✖ 23 problems (23 errors, 0 warnings)
+

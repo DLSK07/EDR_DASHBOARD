@@ -1,26 +1,268 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* ─── Color tokens ─────────────────────────────── */
+  --bg-app: #080A11;
+  --bg-surface: #10121A;
+  --bg-elevated: #161925;
+  --border-subtle: #272343;
+  --border-accent: #9B68FA;
+  --color-accent: #9B68FA;
+  --color-accent-dim: #6B46C1;
+  --text-primary: #FFFFFF;
+  --text-secondary: #A4ABC0;
+  --text-muted: #5C6580;
+  --danger: #FF4D4D;
+  --warning: #FF9E00;
+  --success: #00E676;
+  --info: #00D4FF;
+
+  /* ─── Layout tokens ────────────────────────────── */
+  --sidebar-width: 220px;
+  --sidebar-collapsed: 64px;
+  --header-height: 64px;
+
+  /* ─── Spacing scale ────────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* ─── Component tokens ─────────────────────────── */
+  --page-padding-x: 32px;
+  --page-padding-top: 96px;   /* header-height (64px) + 32px breathing room */
+  --section-gap: 24px;        /* vertical gap between page sections */
+  --card-padding-x: 24px;     /* horizontal inner padding for all glass cards */
+  --card-padding-y: 20px;     /* vertical inner padding for all glass cards */
+  --card-header-pt: 20px;     /* top padding inside card header */
+  --card-header-pb: 16px;     /* gap below card header before chart content */
+  --card-header-gap: 4px;     /* gap between card title and subtitle */
+  --grid-gap: 20px;           /* gap between grid items */
+  --kpi-padding: 16px 20px;   /* KPI card padding */
+  --metric-card-padding: 16px 20px 14px 20px; /* reusable metric card padding */
+  --metric-card-gap: 6px;     /* inner rhythm gap */
+  --control-height: 34px;     /* uniform height for header controls */
+  --chip-height: 28px;        /* filter chip height */
+  --nav-item-height: 40px;    /* sidebar nav item height */
+  --nav-icon-width: 20px;     /* sidebar icon column width */
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
+
+/* ─── Glass card base ──────────────────────────────── */
+.glass-card {
+  background: linear-gradient(160deg, var(--bg-surface), var(--bg-elevated));
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.03);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.glass-card:hover {
+  border-color: var(--border-accent);
+  box-shadow: 0 0 0 1px var(--color-accent), 0 8px 32px rgba(155, 104, 250, 0.12);
+  transform: translateY(-1px);
+}
+
+/* Card header separator — subtle bottom border below title/subtitle */
+.card-header-divider {
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 0;
+}
+
+/* ─── Skeleton shimmer ─────────────────────────────── */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-surface) 25%,
+    var(--bg-elevated) 50%,
+    var(--bg-surface) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+/* ─── Scrollbar ────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+/* ─── Sidebar ──────────────────────────────────────── */
+.sidebar-transition {
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* nav item: consistent height + padding */
+.nav-item {
+  width: 100%;
+  height: var(--nav-item-height);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.15s ease;
+  border-left: 3px solid transparent;
+  text-align: left;
+}
+
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(155, 104, 250, 0.15) 0%, transparent 100%);
+  border-left-color: var(--color-accent);
+  color: var(--text-primary);
+  border-radius: 0 8px 8px 0;
+}
+
+.nav-item:not(.active):not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+}
+
+.nav-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* ─── Chart card menu ──────────────────────────────── */
+.chart-menu {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.glass-card:hover .chart-menu {
+  opacity: 1;
+}
+
+/* ─── KPI card ─────────────────────────────────────── */
+.kpi-card {
+  position: relative;
+  overflow: hidden;
+}
+
+/* ─── Filter chips ─────────────────────────────────── */
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  height: var(--chip-height);
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+/* ─── Upload zone ──────────────────────────────────── */
+.upload-zone {
+  border: 1.5px dashed var(--border-subtle);
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  background: var(--bg-surface);
+}
+.upload-zone:hover, .upload-zone.dragover {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 16px rgba(155, 104, 250, 0.15);
+}
+.upload-zone.uploaded {
+  border-color: var(--success);
+  border-style: solid;
+  background: rgba(0, 229, 122, 0.05);
+}
+
+/* ─── Status badge ─────────────────────────────────── */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ─── Data tables ──────────────────────────────────── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.data-table th {
+  text-align: left;
+  padding: 10px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.data-table th:hover { color: var(--text-primary); }
+.data-table td {
+  padding: 10px 16px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--bg-elevated); }
+
+/* ─── Toast ────────────────────────────────────────── */
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+.toast-enter { animation: slideIn 0.3s ease forwards; }
+.toast-exit { animation: slideOut 0.3s ease forwards; }
+
+/* ─── Accent pulse glow ────────────────────────────── */
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(155, 104, 250, 0.1); }
+  50% { box-shadow: 0 0 20px 5px rgba(155, 104, 250, 0.25); }
+}
+.pulse-glow { animation: pulseGlow 3s ease-in-out infinite; }
+
+/* ─── Utility: gradient text ───────────────────────── */
+.gradient-text { color: var(--text-primary); }
+
+/* ─── Print ────────────────────────────────────────── */
+@media print {
+  body { background: white !important; color: #1a1a1a !important; }
+  .glass-card { background: white !important; border: 1px solid #e2e8f0 !important; box-shadow: none !important; }
+}
+
